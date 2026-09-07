@@ -1,0 +1,48 @@
+import SVI.CallConvexity
+import MathFin.BlackScholes.PDE
+
+namespace SVI
+open Real Set
+
+/-- The SVI-smiled Black–Scholes price in MathFin's existing price API,
+with spot, maturity and discount factor normalized to one. -/
+noncomputable def bsSmile (p : Params) (K : ℝ) : ℝ :=
+  MathFin.bsV K 0 (rootVariance p (Real.log K)) 1 1
+
+theorem blackCall_eq_bsSmile (p : Params) (K : ℝ) (hK : 0 < K)
+    (hw : 0 < variance p (Real.log K)) : blackCall p K = bsSmile p K := by
+  have hn := ne_of_gt (rootVariance_pos p (Real.log K) hw)
+  have hd1 : MathFin.bsd1 1 K 0 (rootVariance p (Real.log K)) 1 = blackPlus p (Real.log K) := by
+    simp only [MathFin.bsd1, blackPlus, Real.sqrt_one, mul_one, zero_add, one_div, Real.log_inv]
+    field_simp
+  have hd2 : MathFin.bsd2 1 K 0 (rootVariance p (Real.log K)) 1 = blackMinus p (Real.log K) := by
+    rw [MathFin.bsd2, hd1]
+    simp only [Real.sqrt_one, mul_one, blackPlus, blackMinus]
+    ring
+  simp [blackCall, logBlackCall, bsSmile, MathFin.bsV, hd1, hd2, Real.exp_log hK]
+
+/-- The certificate applies to the existing Black–Scholes function with SVI
+volatility substituted strike by strike, not a constant-volatility derivative. -/
+theorem bsSmile_convex_iff (p : Params) (hs : 0 < p.sigma)
+    (hw : ∀ k : ℝ, 0 < variance p k) :
+    ConvexOn ℝ (Ioi 0) (bsSmile p) ↔ ∀ k : ℝ, 0 ≤ durrleman p k := by
+  have he : EqOn (blackCall p) (bsSmile p) (Ioi 0) :=
+    fun K hK => blackCall_eq_bsSmile p K hK (hw _)
+  constructor
+  · intro hc
+    exact (blackCall_convex_iff p hs hw).mp (hc.congr he.symm)
+  · intro hg
+    exact ((blackCall_convex_iff p hs hw).mpr hg).congr he
+
+theorem fullCertificateFormula_iff_bsSmile_convex (p : Params) :
+    fullCertificateFormula.eval p = true ↔
+      0 < p.sigma ∧ 0 ≤ p.b ∧ 0 ≤ 1-p.rho^2 ∧
+      (∀ k : ℝ, 0 < variance p k) ∧ ConvexOn ℝ (Ioi 0) (bsSmile p) := by
+  rw [fullCertificateFormula_iff]
+  constructor
+  · rintro ⟨hs,hb,hr,hw,hg⟩
+    exact ⟨hs,hb,hr,hw,(bsSmile_convex_iff p hs hw).mpr hg⟩
+  · rintro ⟨hs,hb,hr,hw,hc⟩
+    exact ⟨hs,hb,hr,hw,(bsSmile_convex_iff p hs hw).mp hc⟩
+
+end SVI

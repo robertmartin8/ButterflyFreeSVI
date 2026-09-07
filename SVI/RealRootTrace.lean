@@ -1,0 +1,50 @@
+import SVI.TraceForm
+
+namespace SVI
+open Polynomial
+
+noncomputable def realRootEval (c : ℝ) (r : ℕ) (hr : 0 < r) :
+    AdjoinRoot ((X - C c)^r) →ₐ[ℝ] ℝ :=
+  AdjoinRoot.liftAlgHom _ (Algebra.ofId ℝ ℝ) c (by simp [ne_of_gt hr])
+
+theorem realRootEval_mk (c : ℝ) (r : ℕ) (hr : 0 < r) (p : ℝ[X]) :
+    realRootEval c r hr (AdjoinRoot.mk ((X-C c)^r) p) = p.eval c := by
+  simp [realRootEval, AdjoinRoot.liftAlgHom_mk]
+
+/-- In a repeated real-root component, every element differs from its value
+at the root by a nilpotent. -/
+theorem realRoot_nilpotent_remainder (c : ℝ) (r : ℕ) (hr : 0 < r)
+    (x : AdjoinRoot ((X-C c)^r)) :
+    IsNilpotent (x - algebraMap ℝ _ (realRootEval c r hr x)) := by
+  induction x using AdjoinRoot.induction_on with
+  | ih p =>
+    rw [realRootEval_mk]
+    have hnil : IsNilpotent (AdjoinRoot.mk ((X-C c)^r) (X-C c)) := by
+      refine ⟨r, ?_⟩
+      rw [← map_pow, AdjoinRoot.mk_self]
+    have hdiv : X-C c ∣ p-C (p.eval c) := dvd_iff_isRoot.mpr (by simp [IsRoot])
+    obtain ⟨q, hq⟩ := hdiv
+    have he : AdjoinRoot.mk ((X-C c)^r) p - algebraMap ℝ _ (p.eval c) =
+        AdjoinRoot.mk ((X-C c)^r) (p-C (p.eval c)) := by simp
+    rw [he, hq, map_mul]
+    obtain ⟨m, hm⟩ := hnil
+    exact ⟨m, by rw [mul_pow, hm, zero_mul]⟩
+
+/-- A root of multiplicity r contributes r times its evaluation to the
+algebra trace. This is the key boundary-safe multiplicity identity. -/
+theorem trace_realRoot_component (c : ℝ) (r : ℕ) (hr : 0 < r)
+    (x : AdjoinRoot ((X-C c)^r)) :
+    Algebra.trace ℝ _ x = (r : ℝ) * realRootEval c r hr x := by
+  have hf : (X-C c)^r ≠ (0 : ℝ[X]) := pow_ne_zero _ (X_sub_C_ne_zero c)
+  let pb := AdjoinRoot.powerBasis hf
+  letI : Module.Free ℝ (AdjoinRoot ((X-C c)^r)) := Module.Free.of_basis pb.basis
+  have hz := (Algebra.isNilpotent_trace_of_isNilpotent
+    (R := ℝ) (realRoot_nilpotent_remainder c r hr x)).eq_zero
+  rw [map_sub, Algebra.trace_algebraMap] at hz
+  have hdim : Module.finrank ℝ (AdjoinRoot ((X-C c)^r)) = r := by
+    rw [pb.finrank]
+    simp [pb, AdjoinRoot.powerBasis_dim, natDegree_pow]
+  rw [hdim, nsmul_eq_mul] at hz
+  exact sub_eq_zero.mp hz
+
+end SVI

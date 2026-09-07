@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "m": "1/2",
+      "p0": "3/400",
+      "p10": "3/400",
+      "matrices": [
+        {
+          "coefficient_signs": [
+            1,
+            1,
+            -1,
+            -1,
+            1,
+            -1,
+            -1,
+            1,
+            -1,
+            0
+          ],
+          "positive_variations": 5,
+          "negative_variations": 3,
+          "signature": 2
+        },
+        {
+          "coefficient_signs": [
+            1,
+            1,
+            -1,
+            -1,
+            1,
+            1,
+            1,
+            -1,
+            -1,
+            0
+          ],
+          "positive_variations": 3,
+          "negative_variations": 5,
+          "signature": -2
+        },
+        {
+          "coefficient_signs": [
+            1,
+            -1,
+            -1,
+            1,
+            1,
+            -1,
+            -1,
+            1,
+            -1,
+            0
+          ],
+          "positive_variations": 5,
+          "negative_variations": 3,
+          "signature": 2
+        },
+        {
+          "coefficient_signs": [
+            1,
+            -1,
+            -1,
+            -1,
+            1,
+            1,
+            -1,
+            -1,
+            -1,
+            0
+          ],
+          "positive_variations": 3,
+          "negative_variations": 5,
+          "signature": -2
+        }
+      ],
+      "negative_critical_count": 0,
+      "butterfly_free": true
+    },
+    {
+      "m": "1",
+      "p0": "3/400",
+      "p10": "3/400",
+      "matrices": [
+        {
+          "coefficient_signs": [
+            1,
+            -1,
+            1,
+            -1,
+            -1,
+            -1,
+            1,
+            -1,
+            1,
+            0
+          ],
+          "positive_variations": 6,
+          "negative_variations": 2,
+          "signature": 4
+        },
+        {
+          "coefficient_signs": [
+            1,
+            -1,
+            1,
+            1,
+            -1,
+            -1,
+            1,
+            1,
+            1,
+            0
+          ],
+          "positive_variations": 4,
+          "negative_variations": 4,
+          "signature": 0
+        },
+        {
+          "coefficient_signs": [
+            1,
+            1,
+            -1,
+            1,
+            1,
+            -1,
+            -1,
+            1,
+            -1,
+            0
+          ],
+          "positive_variations": 5,
+          "negative_variations": 3,
+          "signature": 2
+        },
+        {
+          "coefficient_signs": [
+            1,
+            1,
+            -1,
+            -1,
+            1,
+            1,
+            -1,
+            -1,
+            -1,
+            0
+          ],
+          "positive_variations": 3,
+          "negative_variations": 5,
+          "signature": -2
+        }
+      ],
+      "negative_critical_count": 1,
+      "butterfly_free": false
+    }
+  ],
+  "rejection_witness": "-11553/314432"
+}

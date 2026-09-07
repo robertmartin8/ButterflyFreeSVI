@@ -1,0 +1,400 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\sig}{\operatorname{sig}}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\lc}{\operatorname{lc}}
+\newcommand{\V}{\operatorname{V}}
+\title{An algebraic criterion for butterfly-free SVI smiles}
+\author{Robert Martin\thanks{The proof, formalisation, and manuscript were developed largely using frontier AI systems (OpenAI GPT-6 Pro and Anthropic Fable 5.1). See \S\ref{sec:verification} for the verification scope.}\\Dianoa Labs}
+\date{September 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We characterize butterfly-freeness of the five-parameter SVI smile by a finite Boolean combination of polynomial-sign conditions. On the smooth, positive-variance domain, this replaces the numerical minimization and root-finding in the general characterization of Martini and Mingone with an exact algebraic test. A rational parametrization reduces the Durrleman condition to nonnegativity of a polynomial of degree at most ten. Four Hermite trace forms count its positive critical points with negative value; their signatures are determined by signs of determinant coefficients. In the degree-ten case, the test uses four $9\times9$ matrices and $36$ determinant-coefficient signs, together with admissibility and endpoint conditions. The criterion includes repeated critical points, tangencies, and saturated wing slopes. The piecewise-linear case $\sigma=0$ admits a separate quadratic criterion. The proof and its equivalence to strike convexity of Black call prices are formalized in Lean.
+\end{abstract}
+
+\section{Introduction}
+The stochastic volatility inspired (SVI) parametrization of Gatheral \cite{Gatheral2004,Gatheral2006} describes the implied-volatility smile at a fixed maturity using five parameters. It specifies Black--Scholes total implied variance $w(k)=T\sigma_{\mathrm{imp}}(k,T)^2$ as a function of log-forward moneyness $k=\log(K/F_T)$, where $K$ is strike and $F_T$ the forward price. Its flexible skew and curvature, together with linear total-variance wings, make it useful for fitting option quotes and extrapolating beyond observed strikes. A good fit alone, however, does not ensure that the resulting call prices are convex in strike. This convexity is the butterfly-arbitrage constraint and must hold throughout the smile, including between quoted strikes and in the wings.
+
+Since Gatheral's 2004 presentation, identifying the admissible SVI parameters has been a central question. Gatheral and Jacquier \cite{GJ2014} obtained explicit sufficient conditions for surfaces in the SSVI family to be free of static arbitrage. Martini and Mingone \cite{MM2021} subsequently gave a complete characterization for the general five-parameter SVI smile, using Fukasawa's monotonicity condition and a detailed analysis of the Durrleman condition. Their characterization provides parameter ranges suitable for calibration, whose evaluation generally involves minimizing two functions and performing root-finding. Their later work \cite{MM2022} gives explicit domains without numerical procedures for several three-parameter subfamilies.
+
+We improve on the general characterization of Martini and Mingone by eliminating numerical minimization and root-finding from the membership criterion on the smooth, positive-variance domain. The result is a necessary and sufficient condition expressed entirely through signs of explicitly constructed parameter polynomials. The proof first rationalizes the SVI square root, then uses Hermite trace forms to count negative critical values of a degree-ten polynomial. Determinant coefficients turn this count into a finite algebraic test. The same construction handles vanishing leading coefficients and multiple critical points, so it applies on the boundary as well as in the interior of the domain.
+
+\section{Domain and statement of the result}
+At a fixed maturity, let $k$ denote log-forward moneyness and consider the SVI total variance
+\begin{equation}\label{eq:w}
+ w(k)=a+b\bigl(\rho(k-m)+\sqrt{(k-m)^2+\sigma^2}\bigr).
+\end{equation}
+Throughout, parameters are real and satisfy
+\begin{equation}\label{eq:base}
+ \sigma>0,\qquad b\geq0,\qquad 1-\rho^2\geq0,
+ \qquad w(k)>0\quad(k\in\R).
+\end{equation}
+We characterize nonnegativity of the Durrleman factor
+\begin{equation}\label{eq:g}
+ g(k)=\left(1-\frac{kw'(k)}{2w(k)}\right)^2
+ -\frac{w'(k)^2}{4}\left(\frac1{w(k)}+\frac14\right)
+ +\frac{w''(k)}2.
+\end{equation}
+This specifies the convexity condition precisely. Write $x>0$ for strike divided by forward, $k=\log x$, and
+\[
+ d_\pm(k)=-\frac{k}{\sqrt{w(k)}}\pm\frac{\sqrt{w(k)}}2,
+ \qquad c(x)=\Phi(d_+(\log x))-x\Phi(d_-(\log x)),
+\]
+where $\Phi$ is the standard normal distribution function and $\phi=\Phi'$ its density. Direct differentiation gives
+\begin{equation}\label{eq:density}
+ c''(x)=\frac{\phi(d_-(\log x))}{x\sqrt{w(\log x)}}\,g(\log x).
+\end{equation}
+The prefactor is strictly positive. Thus $g\geq0$ on $\R$ is equivalent to convexity of $c$ on $(0,\infty)$. Positive discounting and forward rescaling preserve convexity.
+
+\begin{theorem}\label{thm:main}
+There is an explicitly specified finite Boolean combination of polynomial-sign conditions in $(a,b,\rho,m,\sigma)$ that holds exactly when \eqref{eq:base} holds and $g(k)\geq0$ for every real $k$, equivalently when the normalized Black call is convex in positive strike. The construction is given in Sections~\ref{sec:reduction}--\ref{sec:certificate}. On the degree-ten branch, four symmetric $9\times9$ matrices suffice, and their signatures require the signs of only $36$ nonleading characteristic-polynomial coefficients, in addition to admissibility and endpoint tests.
+\end{theorem}
+
+We use butterfly-freeness to mean strike convexity, as characterized by \eqref{eq:g}. A vanishing call-price limit at infinite strike and absence of an atom at zero are separate tail requirements \cite{MM2021}. Throughout we assume $\sigma>0$.
+
+The variance restriction in \eqref{eq:base} also has an exact polynomial description:
+\begin{equation}\label{eq:gate}
+ (b=0\ \wedge\ a>0)\quad\vee\quad
+ \left(b>0\ \wedge\left[a\geq0\ \vee\
+ a^2<b^2\sigma^2(1-\rho^2)\right]\right).
+\end{equation}
+Indeed, when $b>0$ and $|\rho|<1$, the minimum is
+$a+b\sigma\sqrt{1-\rho^2}$. When $|\rho|=1$, the expression
+$\rho(k-m)+\sqrt{(k-m)^2+\sigma^2}$ is strictly positive at every finite $k$ and has infimum zero, so precisely $a\geq0$ is allowed. For $b=0$ the variance is constant. These observations prove \eqref{eq:gate}, including the nonattained-infimum cases. In particular, positive variance does not imply $a\geq0$.
+
+\section{A degree-ten polynomial}\label{sec:reduction}
+Set $y=(k-m)/\sigma$ and
+\[
+ t=y+\sqrt{1+y^2}>0,\qquad
+ y=\frac{t-t^{-1}}2,\qquad \sqrt{1+y^2}=\frac{t+t^{-1}}2.
+\]
+This is a bijection from real $k$ to positive $t$. It fixes the positive square-root branch without squaring an inequality. Define
+\begin{align}\label{eq:ABDK}
+ D(t)&=1+t^2,&
+ A(t)&=b\sigma(1+\rho)t^2+2at+b\sigma(1-\rho),\notag\\
+ B(t)&=b\bigl((1+\rho)t^2-(1-\rho)\bigr),&
+ K(t)&=\sigma t^2+2mt-\sigma.
+\end{align}
+Then, with $k(t)=K(t)/(2t)$,
+\begin{equation}\label{eq:rational}
+ w(k(t))=\frac{A(t)}{2t},\qquad
+ w'(k(t))=\frac{B(t)}{D(t)},\qquad
+ w''(k(t))=\frac{8bt^3}{\sigma D(t)^3}.
+\end{equation}
+Substitution into \eqref{eq:g} yields
+\begin{equation}\label{eq:P}
+ P(t)=4\sigma D(2AD-KB)^2-\sigma AB^2D(A+8t)+64bt^3A^2
+\end{equation}
+and the identity
+\begin{equation}\label{eq:quotient}
+ g(k(t))=\frac{P(t)}{16\sigma A(t)^2D(t)^3}.
+\end{equation}
+All coefficients of $P$ are polynomials in the five parameters, and $\deg P\leq10$. Under \eqref{eq:base}, $A(t)>0$ for $t>0$, so the denominator is positive. Hence
+\begin{equation}\label{eq:positive}
+ \forall k\in\R,\ g(k)\geq0
+ \quad\Longleftrightarrow\quad
+ \forall t>0,\ P(t)\geq0.
+\end{equation}
+The constant and degree-ten coefficients provide useful checks:
+\begin{align}\label{eq:wings}
+ p_0&=b^2\sigma^3(1-\rho)^2\bigl[4-b^2(1-\rho)^2\bigr],\notag\\
+ p_{10}&=b^2\sigma^3(1+\rho)^2\bigl[4-b^2(1+\rho)^2\bigr].
+\end{align}
+In particular, the familiar non-strict wing-slope restrictions follow from polynomial nonnegativity. If $p_{10}=0$, it is the actual lower degree, rather than a nominal degree-ten leading coefficient, that controls the limit at infinity.
+
+\section{Detecting negative critical values}\label{sec:critical}
+\begin{lemma}\label{lem:min}
+For a nonconstant real polynomial $P(t)=p_dt^d+\cdots+p_0$ of actual degree $d$, nonnegativity on $(0,\infty)$ is equivalent to
+\[
+ p_d>0,\qquad p_0\geq0,\qquad
+ \{c>0:P'(c)=0,\ P(c)<0\}=\varnothing.
+\]
+\end{lemma}
+\begin{proof}
+Nonnegativity implies the first condition by the limit at positive infinity and the second by continuity at zero; it also excludes negative critical values. Conversely, suppose the first two conditions hold but $P(t_*)<0$ for some $t_*>0$. Choose $R>t_*$ with $P(R)>0$. A minimum on $[0,R]$ is negative and cannot occur at either endpoint. An interior minimizer is a positive critical point with negative value, a contradiction.
+\end{proof}
+
+For $d\geq2$, set $f=P'$, $n=d-1$, and $\ell=\lc(f)=dp_d\ne0$. Let $C$ be the matrix of multiplication by $t$ on $\R[t]/(f)$ in the basis $1,t,\ldots,t^{n-1}$. Equivalently, it is the companion matrix of $f/\ell$. For a polynomial $q$ define the symmetric Hermite matrix
+\begin{equation}\label{eq:H}
+ H_f[q]_{ij}=\Tr\bigl(q(C)C^{i+j}\bigr),\qquad 0\leq i,j<n.
+\end{equation}
+The signature $\sig M$ is the number of positive eigenvalues minus the number of negative eigenvalues, with multiplicity.
+
+\begin{lemma}[Hermite's trace identity]\label{lem:hermite}
+For every nonconstant real polynomial $f$ and every real polynomial $q$,
+\begin{equation}\label{eq:hermite}
+ \sig H_f[q]=\sum_{\substack{c\in\R\\f(c)=0}}\sgn q(c),
+\end{equation}
+where each distinct real root occurs once, regardless of multiplicity.
+\end{lemma}
+\begin{proof}
+The matrix represents the quadratic form $u\mapsto\Tr(m_{qu^2})$ on $\R[t]/(f)$, where $m_v$ is multiplication by $v$. Factor $f$ over $\R$ into powers of distinct linear and irreducible quadratic factors. The Chinese remainder decomposition is an orthogonal direct product for this trace form, so signatures add.
+
+At a real root $c$ of multiplicity $r$, the component is $\R[\varepsilon]/(\varepsilon^r)$ with $t=c+\varepsilon$. Multiplication by any element has trace $r$ times its constant term. Thus the component form is $r q(c)u(c)^2$, whose signature is $\sgn q(c)$, including zero when $q(c)=0$.
+
+For an irreducible quadratic power, complexification splits it into two conjugate local factors. In real coordinates its nonzero part is the form $z\mapsto2r\operatorname{Re}(q(\alpha)z^2)$ on $\mathbb C$, for one nonreal root $\alpha$. If $q(\alpha)=0$ it vanishes; otherwise its two eigenvalues have opposite signs. Nilpotent directions contribute only zero eigenvalues. Each such component therefore has signature zero. This proves the identity.
+\end{proof}
+This is the classical Hermite--Tarski identity; see also \cite[Theorem 2.4]{GS2024}. The use here is pointwise in each actual-degree branch, not an appeal to a generic-specialization theorem.
+
+Let $N_-$ count the distinct positive critical points of $P$ at which $P$ is negative. Use the four weights
+\begin{equation}\label{eq:weights}
+ q_1=t^2P^2,\qquad q_2=tP^2,\qquad q_3=t^2P,\qquad q_4=tP.
+\end{equation}
+Then
+\begin{equation}\label{eq:count}
+ 4N_-=\sig H_f[q_1]+\sig H_f[q_2]-\sig H_f[q_3]-\sig H_f[q_4].
+\end{equation}
+Indeed, a root $c$ of $f$ contributes
+\[
+ \bigl(\sgn(c^2)+\sgn(c)\bigr)
+ \bigl(\sgn(P(c)^2)-\sgn(P(c))\bigr),
+\]
+which equals four exactly when $c>0$ and $P(c)<0$, and otherwise equals zero. In particular, common roots of $P$ and $P'$ contribute zero. The certificate excludes negative critical values, not zeros of $P$.
+
+\section{An explicit polynomial-sign certificate}\label{sec:certificate}
+To remove rational matrix entries, put $E=\ell C$. In zero-based indices the entries are explicitly
+\[
+ E_{ij}=\begin{cases}
+ -f_i,&j=n-1,\\
+ \ell,&j<n-1\text{ and }i=j+1,\\
+ 0,&\text{otherwise},
+ \end{cases}\qquad f_i=[t^i]f.
+\]
+They are parameter polynomials on each degree branch. The largest matrix power appearing in \eqref{eq:H}, for any weight in \eqref{eq:weights}, is at most
+\[
+ (2d+2)+2(n-1)=4d-2\leq38.
+\]
+Consequently the matrices $M_j=\ell^{38}H_f[q_j]$ have polynomial entries. A formula involving only polynomial operations is
+\begin{equation}\label{eq:cleared}
+ (M_j)_{uv}=\sum_{r\in\operatorname{supp}(q_j)}
+ (q_j)_r\,\ell^{38-u-v-r}\Tr(E^{u+v+r}),\qquad 0\leq u,v<n.
+\end{equation}
+The sum is finite and every displayed exponent is nonnegative. Since $\ell^{38}>0$, clearing denominators preserves the signature even when $\ell<0$.
+
+For a symmetric $n\times n$ matrix $M$, write
+\[
+ \det(\lambda I-M)=\lambda^n+c_1\lambda^{n-1}+\cdots+c_n.
+\]
+Let $\V$ denote sign changes after deleting zero entries, and define
+\begin{equation}\label{eq:S}
+ \mathcal S(M)=\V(1,c_1,\ldots,c_n)
+       -\V(1,-c_1,c_2,\ldots,(-1)^nc_n).
+\end{equation}
+Then $\mathcal S(M)=\sig M$. To see exactness, remove zero roots from the characteristic polynomial. For any real polynomial, the sum of the variations of its coefficient list and its alternating-sign list is at most its degree after removing zero roots. This follows by comparing consecutive nonzero coefficients: their two contributions sum to at most the gap between their exponents. Descartes' rule bounds the positive and negative root counts by the respective variations. A real-rooted polynomial has exactly that degree many nonzero real roots, forcing both inequalities to be equalities. Symmetry supplies the required real-rootedness here.
+
+\begin{proposition}[Acceptance rule]\label{prop:rule}
+Assume the three parameter inequalities in \eqref{eq:base} and the gate \eqref{eq:gate}. Construct $P$ by \eqref{eq:ABDK}--\eqref{eq:P}.
+\begin{enumerate}
+\item If $P$ is constant, including zero, accept exactly when $p_0\geq0$.
+\item If $P$ has actual degree one, accept exactly when $p_1>0$ and $p_0\geq0$.
+\item If $P$ has actual degree $d\geq2$, construct \eqref{eq:cleared} using $n=d-1$ and accept exactly when
+\begin{equation}\label{eq:accept}
+ p_d>0,\qquad p_0\geq0,\qquad
+ \mathcal S(M_1)+\mathcal S(M_2)-\mathcal S(M_3)-\mathcal S(M_4)=0.
+\end{equation}
+\end{enumerate}
+Acceptance is equivalent to $g\geq0$ on $\R$.
+\end{proposition}
+\begin{proof}
+Equation~\eqref{eq:positive} reduces the claim to polynomial nonnegativity. Constants and affine polynomials have the stated elementary criteria. For $d\geq2$, Lemma~\ref{lem:min}, equation~\eqref{eq:count}, positive denominator clearing, and \eqref{eq:S} give exactly \eqref{eq:accept}.
+\end{proof}
+
+This proves Theorem~\ref{thm:main}, including its literal finiteness claim. For a fixed branch, each entry in \eqref{eq:cleared} and each determinant coefficient is a polynomial in the original parameters. The branch itself is described by
+\[
+ p_{10}=\cdots=p_{d+1}=0,\qquad p_d\ne0,
+\]
+with the constant branch treated separately. Every sign-variation test depends on a finite list of signs in $\{-1,0,1\}$. Taking the disjunction over accepted sign lists converts it into a finite Boolean formula of polynomial equalities and strict inequalities. There are only eleven degree branches. No root location, minimization, or subsequent quantifier-elimination procedure is left unspecified. On the degree-ten branch there are nine nonleading coefficients for each of four determinants; the alternating lists use the same coefficients with known sign changes.
+
+The zero tests matter. Saturated wing slopes can lower the degree or give $p_0=0$; the branch rule and Lemma~\ref{lem:min} still apply. Tangencies are accepted when they do not hide a negative interval. Repeated critical points are counted once by Lemma~\ref{lem:hermite}. Flat smiles, negative $a$, and $\rho=\pm1$ are governed by the same variance gate. None of these cases requires a discriminant assumption.
+
+\section{The piecewise-linear case}\label{sec:zero}
+When $\sigma=0$, the variance becomes
+$w(k)=a+b\bigl(\rho(k-m)+|k-m|\bigr)$. Under $b\geq0$ and
+$|\rho|\leq1$, strict positivity at every finite strike is equivalent to
+$a>0$. Define the left and right slopes $s_-=b(\rho-1)$ and
+$s_+=b(\rho+1)$. For either slope $s$, put
+\[
+ h_s=a-sm,\qquad u_s=1-s^2/4,\qquad v_s=2h_s-s^2,\qquad z_s=h_s^2.
+\]
+\begin{proposition}\label{prop:zero}
+For $\sigma=0$, $a>0$, $b\geq0$, and $|\rho|\leq1$, the Black call
+is convex in positive strike if and only if, for each $s\in\{s_-,s_+\}$,
+\begin{align*}
+ &u_s\geq0,\qquad u_sa^2+v_sa+z_s\geq0,\\
+ &(u_s=0\ \wedge\ v_s\geq0)\quad\vee\quad
+ \bigl(u_s>0\ \wedge\bigl[v_s+2u_sa\geq0\ \vee\ 4u_sz_s-v_s^2\geq0\bigr]\bigr).
+\end{align*}
+\end{proposition}
+\begin{proof}
+Away from $k=m$, the variance is affine, $w=h_s+sk$, and direct
+substitution into \eqref{eq:g} gives
+\[
+ 4w^2g=(w+h_s)^2-s^2w-s^2w^2/4=u_sw^2+v_sw+z_s.
+\]
+For $s\ne0$, the corresponding branch ranges over $w>a$; continuity
+extends nonnegativity to $w=a$. For $s=0$, the call is convex on that
+branch and the displayed conditions hold automatically. A quadratic
+$uw^2+vw+z$ is nonnegative on $[a,\infty)$ precisely under the stated
+conditions: its leading coefficient must be nonnegative, its value at
+$a$ must be nonnegative, and any interior vertex must have nonnegative
+value. When $u=0$, the remaining affine function must have nonnegative
+slope.
+
+It remains to join the two branches at $x_0=e^m$. The call is continuous
+there, and its one-sided strike derivatives satisfy
+\[
+ c'_+(x_0)-c'_-(x_0)
+ =\frac{b\,\phi(d_+(m))}{x_0\sqrt a}\geq0.
+\]
+Thus the derivative jumps upwards, and convexity on the two branches is
+equivalent to global convexity. This proves the criterion.
+\end{proof}
+All conditions are polynomial-sign tests in the original parameters.
+Together with Theorem~\ref{thm:main}, they cover every $\sigma\geq0$
+with strictly positive finite-strike variance.
+
+\section{A numerical example}\label{sec:example}
+Consider two smiles with
+\[
+ a=\frac1{10},\qquad b=\frac12,\qquad \rho=0,\qquad
+ \sigma=\frac15,\qquad m\in\left\{\frac12,1\right\}.
+\]
+Both have minimum total variance $a+b\sigma=1/5$ and wing slopes
+$b(1\pm\rho)=1/2$. Their polynomials have degree ten and identical positive
+endpoint coefficients $p_0=p_{10}=3/400$. Thus variance positivity and the
+wing restrictions alone do not distinguish them.
+
+For each smile, form $P$ by \eqref{eq:P}, construct the four matrices
+$M_j$ by \eqref{eq:cleared}, and evaluate their characteristic-coefficient
+sign variations using \eqref{eq:S}. Exact rational arithmetic gives:
+\begin{center}
+\begin{tabular}{c|rrrr|c|l}
+$m$ & $\mathcal S(M_1)$ & $\mathcal S(M_2)$ & $\mathcal S(M_3)$ & $\mathcal S(M_4)$ & $N_-$ & Butterfly-free\\\hline
+$1/2$ & $2$ & $-2$ & $2$ & $-2$ & $0$ & Yes\\
+$1$   & $4$ & $0$  & $2$ & $-2$ & $1$ & No
+\end{tabular}
+\end{center}
+For $m=1/2$, the signature combination is $2-2-2+2=0$, certifying
+convexity at every positive strike. For $m=1$, it is $4+0-2+2=4$,
+so there is one positive critical point with negative value and the smile
+fails the criterion. No critical point needs to be located. As a separate
+check of this rejection, $t=4$ corresponds to $k=11/8$ and gives
+\[
+ g(11/8)=-\frac{11553}{314432}<0.
+\]
+The example illustrates why a global test is needed even when the variance
+and both wings satisfy their elementary restrictions. Reproducible exact
+calculations are included with the accompanying source \cite{Formalization}.
+
+Figure~\ref{fig:smiles-cdfs} compares the smiles and their
+Breeden--Litzenberger cumulative distributions \cite{BL1978}. With the
+forward and discount factor normalized to one, the candidate CDF is
+\[
+ F(e^k)=1+c'(e^k)
+ =\Phi(-d_-(k))+\frac{\phi(d_-(k))w'(k)}{2\sqrt{w(k)}}.
+\]
+For the rejected smile, this curve exceeds one and then decreases:
+$F(e^{1.4})\approx1.000598$ whereas $F(e^{1.8})\approx1.000147$.
+It therefore cannot be a probability CDF. The upper-tail inset makes this
+small but decisive violation visible.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/smiles-cdfs.pdf}
+\caption{The two smiles and their candidate CDFs, evaluated from the analytic
+formulas. Implied volatility is shown for $T=1$ year. The blue solid curve
+is accepted by the exact certificate; the red dashed curve is rejected.
+The inset enlarges the CDFs near one, with red shading above the probability
+bound. Both horizontal axes show log-forward moneyness.}
+\label{fig:smiles-cdfs}
+\end{figure}
+
+\section{Formal verification}\label{sec:verification}
+The accompanying Lean development \cite{Formalization} verifies the entire
+construction: the variance gate, rational reduction, Hermite identity with
+arbitrary root multiplicities, determinant-sign rule, and compilation into
+a finite Boolean formula of parameter-polynomial signs. Degree selection
+and zero coefficients are handled explicitly, including the constant and
+affine branches. In particular, polynomial nonnegativity is proved
+equivalent to the finite certificate rather than retained as an assumption.
+
+The final theorem identifies evaluation of that formula with the domain
+assumptions and convexity of the Black call price on positive strikes.
+The development also proves the actual second-derivative identity
+\eqref{eq:density}, connecting the algebraic construction to the financial
+convexity condition. It uses Lean~4.32.0 with pinned dependencies; the
+dependency audit reports only propositional extensionality, classical
+choice, and quotient soundness, with no admitted proofs or project-specific
+axioms. The source, audit, and example calculations are available in
+the \texttt{ButterflyFreeSVI} repository.
+
+For $\sigma=0$, the formalization separately proves the two quadratic
+criteria, the one-sided derivatives at the kink, and their nonnegative
+jump. A convexity lemma joins the two branches. The final combined
+theorem therefore covers $\sigma\geq0$, retaining strict positivity of
+variance at every finite strike.
+
+\begin{thebibliography}{9}
+\raggedright
+\bibitem{Gatheral2004}
+J.~Gatheral.
+\emph{A parsimonious arbitrage-free implied volatility parameterization with application to the valuation of volatility derivatives}.
+Presentation at Global Derivatives, Madrid, 2004.
+
+\bibitem{Gatheral2006}
+J.~Gatheral.
+\emph{The Volatility Surface: A Practitioner's Guide}.
+Wiley Finance, 2006.
+\href{https://doi.org/10.1002/9781119202073}{doi:10.1002/9781119202073}.
+
+\bibitem{GJ2014}
+J.~Gatheral and A.~Jacquier.
+\emph{Arbitrage-free SVI volatility surfaces}.
+Quantitative Finance, 14(1):59--71, 2014.
+\href{https://doi.org/10.1080/14697688.2013.819986}{doi:10.1080/14697688.2013.819986}.
+
+\bibitem{MM2021}
+C.~Martini and A.~Mingone.
+\emph{No arbitrage SVI}.
+Preprint, 2020, revised 2021.
+\href{https://arxiv.org/abs/2005.03340}{arXiv:2005.03340}.
+
+\bibitem{MM2022}
+C.~Martini and A.~Mingone.
+\emph{Explicit no arbitrage domain for sub-SVIs via reparametrization}.
+Preprint, 2021.
+\href{https://arxiv.org/abs/2106.02418}{arXiv:2106.02418}.
+
+\bibitem{GS2024}
+L.~Gaillard and M.~Safey El Din.
+\emph{Solving parameter-dependent semi-algebraic systems}.
+Proceedings of ISSAC 2024.
+\href{https://doi.org/10.1145/3666000.3669718}{doi:10.1145/3666000.3669718}.
+See also \href{https://arxiv.org/abs/2402.07782}{arXiv:2402.07782}, version~2, 2025, Theorem~2.4.
+
+\bibitem{Formalization}
+R.~Martin.
+\emph{ButterflyFreeSVI: Lean formalization and exact certificate examples}.
+Accompanying source repository, 2026.
+\url{https://github.com/robertmartin8/ButterflyFreeSVI}.
+
+\bibitem{BL1978}
+D.~T.~Breeden and R.~H.~Litzenberger.
+\emph{Prices of State-Contingent Claims Implicit in Option Prices}.
+The Journal of Business, 51(4):621--651, 1978.
+\href{https://doi.org/10.1086/296025}{doi:10.1086/296025}.
+
+\end{thebibliography}
+\end{document}

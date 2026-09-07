@@ -1,0 +1,9 @@
+.lake/
+__pycache__/
+tmp/
+.DS_Store
+*.aux
+*.log
+*.out
+*.xdv
+!docs/verification/*.log
