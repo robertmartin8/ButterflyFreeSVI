@@ -104,6 +104,11 @@ It contains no root, minimum, eigenvalue, or real-quantifier operation.
 
 ## Build and validate
 
+This development uses [Raphael Coelho's MathFin library](https://arxiv.org/abs/2606.01356)
+for the Black–Scholes pricing definition, normal CDF, and Gaussian derivative
+results, together with Mathlib. The paper's formal-verification section
+acknowledges these contributions explicitly.
+
 ```sh
 lake build
 lake env lean SVI/AxiomAudit.lean

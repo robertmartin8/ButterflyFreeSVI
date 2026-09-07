@@ -265,20 +265,20 @@ All conditions are polynomial-sign tests in the original parameters.
 Together with Theorem~\ref{thm:main}, they cover every $\sigma\geq0$
 with strictly positive finite-strike variance.
 
+\clearpage
 \section{A numerical example}\label{sec:example}
 Consider two smiles with
 \[
  a=\frac1{10},\qquad b=\frac12,\qquad \rho=0,\qquad
  \sigma=\frac15,\qquad m\in\left\{\frac12,1\right\}.
 \]
-Both have minimum total variance $a+b\sigma=1/5$ and wing slopes
-$b(1\pm\rho)=1/2$. Their polynomials have degree ten and identical positive
-endpoint coefficients $p_0=p_{10}=3/400$. Thus variance positivity and the
-wing restrictions alone do not distinguish them.
+These smiles and their implied Breeden--Litzenberger CDFs \cite{BL1978}
+are plotted in Figure~\ref{fig:smiles-cdfs}. Both have minimum total
+variance $1/5$, wing slopes $1/2$, and degree-ten polynomials with
+$p_0=p_{10}=3/400$. These elementary restrictions do not distinguish them.
 
-For each smile, form $P$ by \eqref{eq:P}, construct the four matrices
-$M_j$ by \eqref{eq:cleared}, and evaluate their characteristic-coefficient
-sign variations using \eqref{eq:S}. Exact rational arithmetic gives:
+Constructing the four matrices by \eqref{eq:cleared} and evaluating
+\eqref{eq:S} in exact rational arithmetic gives:
 \begin{center}
 \begin{tabular}{c|rrrr|c|l}
 $m$ & $\mathcal S(M_1)$ & $\mathcal S(M_2)$ & $\mathcal S(M_3)$ & $\mathcal S(M_4)$ & $N_-$ & Butterfly-free\\\hline
@@ -286,65 +286,51 @@ $1/2$ & $2$ & $-2$ & $2$ & $-2$ & $0$ & Yes\\
 $1$   & $4$ & $0$  & $2$ & $-2$ & $1$ & No
 \end{tabular}
 \end{center}
-For $m=1/2$, the signature combination is $2-2-2+2=0$, certifying
-convexity at every positive strike. For $m=1$, it is $4+0-2+2=4$,
-so there is one positive critical point with negative value and the smile
-fails the criterion. No critical point needs to be located. As a separate
-check of this rejection, $t=4$ corresponds to $k=11/8$ and gives
-\[
- g(11/8)=-\frac{11553}{314432}<0.
-\]
-The example illustrates why a global test is needed even when the variance
-and both wings satisfy their elementary restrictions. Reproducible exact
-calculations are included with the accompanying source \cite{Formalization}.
+Thus $m=1/2$ is certified butterfly-free, whereas $m=1$ has one positive
+critical point with negative value. Independently, the latter satisfies
+$g(11/8)=-11553/314432<0$.
 
-Figure~\ref{fig:smiles-cdfs} compares the smiles and their
-Breeden--Litzenberger cumulative distributions \cite{BL1978}. With the
-forward and discount factor normalized to one, the candidate CDF is
+With the forward and discount factor normalized to one, the candidate CDF is
 \[
  F(e^k)=1+c'(e^k)
  =\Phi(-d_-(k))+\frac{\phi(d_-(k))w'(k)}{2\sqrt{w(k)}}.
 \]
-For the rejected smile, this curve exceeds one and then decreases:
-$F(e^{1.4})\approx1.000598$ whereas $F(e^{1.8})\approx1.000147$.
-It therefore cannot be a probability CDF. The upper-tail inset makes this
-small but decisive violation visible.
+For $m=1$, $F(e^{1.4})\approx1.000598$ and
+$F(e^{1.8})\approx1.000147$: the curve exceeds one and then decreases,
+so it cannot be a probability CDF. The inset makes this violation visible.
+Reproducible calculations accompany the source \cite{Formalization}.
 
-\begin{figure}[!htbp]
+\begin{figure}[!ht]
 \centering
 \includegraphics[width=\linewidth]{figures/smiles-cdfs.pdf}
-\caption{The two smiles and their candidate CDFs, evaluated from the analytic
-formulas. Implied volatility is shown for $T=1$ year. The blue solid curve
-is accepted by the exact certificate; the red dashed curve is rejected.
-The inset enlarges the CDFs near one, with red shading above the probability
-bound. Both horizontal axes show log-forward moneyness.}
+\caption{The two smiles and their candidate CDFs, evaluated analytically.
+Implied volatility is shown for $T=1$ year. Blue solid: accepted;
+red dashed: rejected. The inset enlarges the CDFs near one, with red shading
+above the probability bound. Both horizontal axes show log-forward moneyness.}
 \label{fig:smiles-cdfs}
 \end{figure}
+\clearpage
 
 \section{Formal verification}\label{sec:verification}
-The accompanying Lean development \cite{Formalization} verifies the entire
-construction: the variance gate, rational reduction, Hermite identity with
-arbitrary root multiplicities, determinant-sign rule, and compilation into
-a finite Boolean formula of parameter-polynomial signs. Degree selection
-and zero coefficients are handled explicitly, including the constant and
-affine branches. In particular, polynomial nonnegativity is proved
-equivalent to the finite certificate rather than retained as an assumption.
+The accompanying Lean development \cite{Formalization} verifies the variance
+gate, rational reduction, Hermite identity with arbitrary multiplicities,
+determinant-sign rule, and compilation into a finite Boolean formula of
+parameter-polynomial signs. It treats every degree branch, including
+constant and affine polynomials. The final theorem identifies that formula
+with the domain assumptions and convexity of the Black call price.
 
-The final theorem identifies evaluation of that formula with the domain
-assumptions and convexity of the Black call price on positive strikes.
-The development also proves the actual second-derivative identity
-\eqref{eq:density}, connecting the algebraic construction to the financial
-convexity condition. It uses Lean~4.32.0 with pinned dependencies; the
-dependency audit reports only propositional extensionality, classical
-choice, and quotient soundness, with no admitted proofs or project-specific
-axioms. The source, audit, and example calculations are available in
-the \texttt{ButterflyFreeSVI} repository.
+The development uses Coelho's MathFin library \cite{Coelho2026} for the
+Black--Scholes pricing definition, normal CDF, and Gaussian derivative
+results. It proves the SVI-specific derivative identity \eqref{eq:density}
+and the algebraic criterion from these foundations. For $\sigma=0$, it
+separately proves the quadratic tests, one-sided derivatives, and upward
+jump at the kink, then joins the convex branches. The combined theorem
+covers $\sigma\geq0$ with strictly positive finite-strike variance.
 
-For $\sigma=0$, the formalization separately proves the two quadratic
-criteria, the one-sided derivatives at the kink, and their nonnegative
-jump. A convexity lemma joins the two branches. The final combined
-theorem therefore covers $\sigma\geq0$, retaining strict positivity of
-variance at every finite strike.
+The source and audit are available in \texttt{ButterflyFreeSVI}, using
+Lean~4.32.0 and pinned dependencies. The audit reports only propositional
+extensionality, classical choice, and quotient soundness, with no admitted
+proofs or project-specific axioms.
 
 \begin{thebibliography}{9}
 \raggedright
@@ -395,6 +381,11 @@ D.~T.~Breeden and R.~H.~Litzenberger.
 \emph{Prices of State-Contingent Claims Implicit in Option Prices}.
 The Journal of Business, 51(4):621--651, 1978.
 \href{https://doi.org/10.1086/296025}{doi:10.1086/296025}.
+
+\bibitem{Coelho2026}
+R.~Coelho.
+\emph{A Formally Verified Library of Mathematical Finance in Lean 4}.
+2026. \href{https://arxiv.org/abs/2606.01356}{arXiv:2606.01356}.
 
 \end{thebibliography}
 \end{document}
