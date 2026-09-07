@@ -70,7 +70,7 @@ def main():
     axes[0].yaxis.set_major_formatter(PercentFormatter(1, decimals=0))
     fig.legend(*axes[0].get_legend_handles_labels(), frameon=False,
                loc='upper center', bbox_to_anchor=(.5,1.015), ncol=2)
-    axes[1].set(title='Breeden–Litzenberger CDFs', ylabel=r"$F(e^k)=1+c'(e^k)$", ylim=(0,1.04))
+    axes[1].set(title='Candidate CDFs', ylabel=r"$F(e^k)=1+c'(e^k)$", ylim=(0,1.04))
     axes[1].axhline(1, color='.55', lw=.65, ls=':')
     for ax in axes:
         ax.set(xlim=(-2,3), xlabel=r'Log-forward moneyness $k$')

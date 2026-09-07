@@ -20,7 +20,7 @@ The inset shows the rejected curve exceeding 100% and then decreasing,
 so it cannot be a probability CDF. The exact algebraic decisions appear
 in Section 7 of the paper.*
 
-The eight-page paper gives the mathematical proof and its correspondence
+The nine-page paper gives the mathematical proof and its correspondence
 with the formal development. The [exact example calculations](scripts/paper_example.py)
 and [plot checks](paper/numerics/plot_checks.json) are reproducible.
 

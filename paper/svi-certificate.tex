@@ -27,16 +27,18 @@ We characterize butterfly-freeness of the five-parameter SVI smile by a finite B
 \section{Introduction}
 The stochastic volatility inspired (SVI) parametrization of Gatheral \cite{Gatheral2004,Gatheral2006} describes the implied-volatility smile at a fixed maturity using five parameters. It specifies Black--Scholes total implied variance $w(k)=T\sigma_{\mathrm{imp}}(k,T)^2$ as a function of log-forward moneyness $k=\log(K/F_T)$, where $K$ is strike and $F_T$ the forward price. Its flexible skew and curvature, together with linear total-variance wings, make it useful for fitting option quotes and extrapolating beyond observed strikes. A good fit alone, however, does not ensure that the resulting call prices are convex in strike. This convexity is the butterfly-arbitrage constraint and must hold throughout the smile, including between quoted strikes and in the wings.
 
-Since Gatheral's 2004 presentation, identifying the admissible SVI parameters has been a central question. Gatheral and Jacquier \cite{GJ2014} obtained explicit sufficient conditions for surfaces in the SSVI family to be free of static arbitrage. Martini and Mingone \cite{MM2021} subsequently gave a complete characterization for the general five-parameter SVI smile, using Fukasawa's monotonicity condition and a detailed analysis of the Durrleman condition. Their characterization provides parameter ranges suitable for calibration, whose evaluation generally involves minimizing two functions and performing root-finding. Their later work \cite{MM2022} gives explicit domains without numerical procedures for several three-parameter subfamilies.
+Since Gatheral's 2004 presentation, identifying the admissible SVI parameters has been a central question. Gatheral and Jacquier \cite{GJ2014} obtained explicit sufficient conditions for surfaces in the SSVI family to be free of static arbitrage. Martini and Mingone \cite{MM2021} subsequently gave a complete characterization for the general five-parameter SVI smile, using Fukasawa's monotonicity condition and a detailed analysis of the Durrleman condition. Their characterization provides parameter ranges suitable for calibration, whose evaluation generally involves minimizing two functions and performing root-finding. Their subsequent work \cite{MM2022} gives explicit reparametrizations for the symmetric and vanishing SVI subfamilies, and a quasi-explicit treatment of SSVI. These constructions parametrize admissible domains; here we give a direct algebraic membership test in the original five parameters.
 
-We improve on the general characterization of Martini and Mingone by eliminating numerical minimization and root-finding from the membership criterion on the smooth, positive-variance domain. The result is a necessary and sufficient condition expressed entirely through signs of explicitly constructed parameter polynomials. The proof first rationalizes the SVI square root, then uses Hermite trace forms to count negative critical values of a degree-ten polynomial. Determinant coefficients turn this count into a finite algebraic test. The same construction handles vanishing leading coefficients and multiple critical points, so it applies on the boundary as well as in the interior of the domain.
+We give an alternative exact membership criterion for the general five-parameter model on the smooth, positive-variance domain, eliminating the numerical minimization and root-finding required to evaluate the existing characterization. The result is a necessary and sufficient condition expressed entirely through signs of explicitly constructed parameter polynomials. The proof first rationalizes the SVI square root, then uses Hermite trace forms to count negative critical values of a degree-ten polynomial. Determinant coefficients turn this count into a finite algebraic test. The same construction handles vanishing leading coefficients and multiple critical points, so it applies on the boundary as well as in the interior of the domain.
+
+Semialgebraicity of the admissible domain follows abstractly from quantifier elimination over real closed fields \cite{BPR2006}. The contribution here is an explicitly specified determinant certificate with a fixed matrix-size bound, covering all degree and multiplicity degeneracies, together with its formal equivalence to strike convexity. Hermite-matrix methods for parameter-dependent sign classification are classical \cite{BPR2006,GS2024}; our construction applies them to the SVI membership problem.
 
 \section{Domain and statement of the result}
 At a fixed maturity, let $k$ denote log-forward moneyness and consider the SVI total variance
 \begin{equation}\label{eq:w}
  w(k)=a+b\bigl(\rho(k-m)+\sqrt{(k-m)^2+\sigma^2}\bigr).
 \end{equation}
-Throughout, parameters are real and satisfy
+Parameters are real. Except in Section~\ref{sec:zero}, we assume
 \begin{equation}\label{eq:base}
  \sigma>0,\qquad b\geq0,\qquad 1-\rho^2\geq0,
  \qquad w(k)>0\quad(k\in\R).
@@ -59,10 +61,10 @@ where $\Phi$ is the standard normal distribution function and $\phi=\Phi'$ its d
 The prefactor is strictly positive. Thus $g\geq0$ on $\R$ is equivalent to convexity of $c$ on $(0,\infty)$. Positive discounting and forward rescaling preserve convexity.
 
 \begin{theorem}\label{thm:main}
-There is an explicitly specified finite Boolean combination of polynomial-sign conditions in $(a,b,\rho,m,\sigma)$ that holds exactly when \eqref{eq:base} holds and $g(k)\geq0$ for every real $k$, equivalently when the normalized Black call is convex in positive strike. The construction is given in Sections~\ref{sec:reduction}--\ref{sec:certificate}. On the degree-ten branch, four symmetric $9\times9$ matrices suffice, and their signatures require the signs of only $36$ nonleading characteristic-polynomial coefficients, in addition to admissibility and endpoint tests.
+There is an explicitly specified finite Boolean combination of polynomial-sign conditions in $(a,b,\rho,m,\sigma)$ that holds exactly when the parameter-domain conditions \eqref{eq:base} hold and the normalized Black call is convex on positive strikes. On this smooth domain, call convexity is equivalent to $g(k)\geq0$ for every real $k$. The construction is given in Sections~\ref{sec:reduction}--\ref{sec:certificate}. On the degree-ten branch, four symmetric $9\times9$ matrices suffice, and their signatures require the signs of only $36$ nonleading characteristic-polynomial coefficients, in addition to admissibility and endpoint tests.
 \end{theorem}
 
-We use butterfly-freeness to mean strike convexity, as characterized by \eqref{eq:g}. A vanishing call-price limit at infinite strike and absence of an atom at zero are separate tail requirements \cite{MM2021}. Throughout we assume $\sigma>0$.
+We use butterfly-freeness to mean strike convexity, as characterized by \eqref{eq:g}. A vanishing call-price limit at infinite strike and absence of an atom at zero are separate tail requirements \cite{MM2021}.
 
 The variance restriction in \eqref{eq:base} also has an exact polynomial description:
 \begin{equation}\label{eq:gate}
@@ -146,7 +148,7 @@ At a real root $c$ of multiplicity $r$, the component is $\R[\varepsilon]/(\vare
 
 For an irreducible quadratic power, complexification splits it into two conjugate local factors. In real coordinates its nonzero part is the form $z\mapsto2r\operatorname{Re}(q(\alpha)z^2)$ on $\mathbb C$, for one nonreal root $\alpha$. If $q(\alpha)=0$ it vanishes; otherwise its two eigenvalues have opposite signs. Nilpotent directions contribute only zero eigenvalues. Each such component therefore has signature zero. This proves the identity.
 \end{proof}
-This is the classical Hermite--Tarski identity; see also \cite[Theorem 2.4]{GS2024}. The use here is pointwise in each actual-degree branch, not an appeal to a generic-specialization theorem.
+This is the classical Hermite--Tarski identity \cite{BPR2006}; see also \cite[Theorem 2.4]{GS2024}. The use here is pointwise in each actual-degree branch, not an appeal to a generic-specialization theorem.
 
 Let $N_-$ count the distinct positive critical points of $P$ at which $P$ is negative. Use the four weights
 \begin{equation}\label{eq:weights}
@@ -178,10 +180,10 @@ They are parameter polynomials on each degree branch. The largest matrix power a
 \]
 Consequently the matrices $M_j=\ell^{38}H_f[q_j]$ have polynomial entries. A formula involving only polynomial operations is
 \begin{equation}\label{eq:cleared}
- (M_j)_{uv}=\sum_{r\in\operatorname{supp}(q_j)}
+ (M_j)_{uv}=\sum_{r=0}^{2d+2}
  (q_j)_r\,\ell^{38-u-v-r}\Tr(E^{u+v+r}),\qquad 0\leq u,v<n.
 \end{equation}
-The sum is finite and every displayed exponent is nonnegative. Since $\ell^{38}>0$, clearing denominators preserves the signature even when $\ell<0$.
+Coefficients beyond the degree of $q_j$ are taken as zero. The summation range is fixed on each degree branch, and every displayed exponent is nonnegative. Since $\ell^{38}>0$, clearing denominators preserves the signature even when $\ell<0$.
 
 For a symmetric $n\times n$ matrix $M$, write
 \[
@@ -216,6 +218,8 @@ This proves Theorem~\ref{thm:main}, including its literal finiteness claim. For 
  p_{10}=\cdots=p_{d+1}=0,\qquad p_d\ne0,
 \]
 with the constant branch treated separately. Every sign-variation test depends on a finite list of signs in $\{-1,0,1\}$. Taking the disjunction over accepted sign lists converts it into a finite Boolean formula of polynomial equalities and strict inequalities. There are only eleven degree branches. No root location, minimization, or subsequent quantifier-elimination procedure is left unspecified. On the degree-ten branch there are nine nonleading coefficients for each of four determinants; the alternating lists use the same coefficients with known sign changes.
+
+All parameter polynomials in the construction have rational coefficients. For rational inputs, the criterion is therefore a finite exact-arithmetic procedure; for arbitrary real inputs it is a mathematical sign characterization. Floating-point evaluation alone does not certify zero or near-zero signs, and no numerical-conditioning or speed advantage over existing calibration methods is asserted. An exact rational implementation can use the unscaled Hermite matrices: the positive factor $\ell^{38}$ establishes polynomial dependence but need not be materialized. Nor need the multivariate determinant coefficients be expanded before substituting the parameters.
 
 The zero tests matter. Saturated wing slopes can lower the degree or give $p_0=0$; the branch rule and Lemma~\ref{lem:min} still apply. Tangencies are accepted when they do not hide a negative interval. Repeated critical points are counted once by Lemma~\ref{lem:hermite}. Flat smiles, negative $a$, and $\rho=\pm1$ are governed by the same variance gate. None of these cases requires a discriminant assumption.
 
@@ -258,7 +262,7 @@ there, and its one-sided strike derivatives satisfy
  c'_+(x_0)-c'_-(x_0)
  =\frac{b\,\phi(d_+(m))}{x_0\sqrt a}\geq0.
 \]
-Thus the derivative jumps upwards, and convexity on the two branches is
+The kink contributes a nonnegative atom to the distributional second derivative of the call price. Thus convexity on the two branches is
 equivalent to global convexity. This proves the criterion.
 \end{proof}
 All conditions are polynomial-sign tests in the original parameters.
@@ -272,7 +276,7 @@ Consider two smiles with
  a=\frac1{10},\qquad b=\frac12,\qquad \rho=0,\qquad
  \sigma=\frac15,\qquad m\in\left\{\frac12,1\right\}.
 \]
-These smiles and their implied Breeden--Litzenberger CDFs \cite{BL1978}
+These smiles and their candidate Breeden--Litzenberger CDFs \cite{BL1978}
 are plotted in Figure~\ref{fig:smiles-cdfs}. Both have minimum total
 variance $1/5$, wing slopes $1/2$, and degree-ten polynomials with
 $p_0=p_{10}=3/400$. These elementary restrictions do not distinguish them.
@@ -317,7 +321,11 @@ gate, rational reduction, Hermite identity with arbitrary multiplicities,
 determinant-sign rule, and compilation into a finite Boolean formula of
 parameter-polynomial signs. It treats every degree branch, including
 constant and affine polynomials. The final theorem identifies that formula
-with the domain assumptions and convexity of the Black call price.
+with the domain assumptions and convexity of the Black call price. The final declarations are
+\begin{center}\small\ttfamily
+SVI.fullCertificateFormula\_iff\_bsSmile\_convex\\
+SVI.extendedCertificateFormula\_iff\_bsSmile\_convex
+\end{center}
 
 The development uses Coelho's MathFin library \cite{Coelho2026} for the
 Black--Scholes pricing definition, normal CDF, and Gaussian derivative
@@ -327,13 +335,18 @@ separately proves the quadratic tests, one-sided derivatives, and upward
 jump at the kink, then joins the convex branches. The combined theorem
 covers $\sigma\geq0$ with strictly positive finite-strike variance.
 
-The source and audit are available in \texttt{ButterflyFreeSVI}, using
+The source and archived audit are cited at the fixed snapshot
+\texttt{fdc87c9} of \texttt{ButterflyFreeSVI} \cite{Formalization}, using
 Lean~4.32.0 and pinned dependencies. The audit reports only propositional
 extensionality, classical choice, and quotient soundness, with no admitted
-proofs or project-specific axioms.
+proofs or project-specific axioms. The Python certificate evaluator and
+plotting scripts provide reproducible computational checks; they are separate
+from the Lean-verified mathematical development. To replay the formal checks
+at that snapshot, run \texttt{lake build} and
+\texttt{lake env lean SVI/AxiomAudit.lean}.
 
-\begin{thebibliography}{9}
-\raggedright
+\begin{thebibliography}{99}
+\small\raggedright
 \bibitem{Gatheral2004}
 J.~Gatheral.
 \emph{A parsimonious arbitrage-free implied volatility parameterization with application to the valuation of volatility derivatives}.
@@ -353,9 +366,9 @@ Quantitative Finance, 14(1):59--71, 2014.
 
 \bibitem{MM2021}
 C.~Martini and A.~Mingone.
-\emph{No arbitrage SVI}.
-Preprint, 2020, revised 2021.
-\href{https://arxiv.org/abs/2005.03340}{arXiv:2005.03340}.
+\emph{No Arbitrage SVI}.
+SIAM Journal on Financial Mathematics, 13(1):227--261, 2022.
+\href{https://doi.org/10.1137/20M1351060}{doi:10.1137/20M1351060}.
 
 \bibitem{MM2022}
 C.~Martini and A.~Mingone.
@@ -373,8 +386,8 @@ See also \href{https://arxiv.org/abs/2402.07782}{arXiv:2402.07782}, version~2, 2
 \bibitem{Formalization}
 R.~Martin.
 \emph{ButterflyFreeSVI: Lean formalization and exact certificate examples}.
-Accompanying source repository, 2026.
-\url{https://github.com/robertmartin8/ButterflyFreeSVI}.
+Accompanying source repository and archived audit, 2026.
+\href{https://github.com/robertmartin8/ButterflyFreeSVI/tree/fdc87c9b01ebc81d0bffcde3044fd9770e5520c4}{GitHub snapshot \texttt{fdc87c9b01ebc81d0bffcde3044fd9770e5520c4}}.
 
 \bibitem{BL1978}
 D.~T.~Breeden and R.~H.~Litzenberger.
@@ -386,6 +399,12 @@ The Journal of Business, 51(4):621--651, 1978.
 R.~Coelho.
 \emph{A Formally Verified Library of Mathematical Finance in Lean 4}.
 2026. \href{https://arxiv.org/abs/2606.01356}{arXiv:2606.01356}.
+
+\bibitem{BPR2006}
+S.~Basu, R.~Pollack, and M.-F.~Roy.
+\emph{Algorithms in Real Algebraic Geometry}.
+Second edition, Springer, 2006.
+\href{https://doi.org/10.1007/3-540-33099-2}{doi:10.1007/3-540-33099-2}.
 
 \end{thebibliography}
 \end{document}

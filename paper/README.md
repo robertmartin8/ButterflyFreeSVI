@@ -6,7 +6,7 @@ Robert Martin, Dianoa Labs. September 2026 draft.
 - [PDF](../output/pdf/svi-certificate.pdf)
 - [Editable LaTeX](svi-certificate.tex)
 
-The eight-page paper introduces SVI and its butterfly-arbitrage constraint, summarizes the work of Gatheral, Gatheral–Jacquier, and Martini–Mingone, and gives an exact algebraic membership criterion for nonnegative scale and strictly positive variance. It presents the degree-ten determinant criterion, a separate quadratic criterion for zero scale, an exact numerical example, and a dedicated formal-verification section. The author footnote follows the American put paper. The ButterflyFreeSVI repository is cited explicitly.
+The nine-page paper introduces SVI and its butterfly-arbitrage constraint, summarizes the work of Gatheral, Gatheral–Jacquier, and Martini–Mingone, and gives an exact algebraic membership criterion for nonnegative scale and strictly positive variance. It presents the degree-ten determinant criterion, a separate quadratic criterion for zero scale, an exact numerical example, and a dedicated formal-verification section. The author footnote follows the American put paper. The ButterflyFreeSVI repository is cited explicitly.
 
 Build from the repository root:
 
@@ -25,4 +25,4 @@ including the smile correction, with a close-up of the rejected curve's
 upper-tail violation. Finite-difference checks of both the call derivative
 and CDF derivative are recorded in `paper/numerics/plot_checks.json`.
 
-PDF quality check: rendered and visually inspected all eight pages; final Tectonic build has no warnings or unresolved references. The full mathematical proof is in the manuscript; formal-verification claims refer to the accompanying checked source.
+PDF quality check: rendered and visually inspected all nine pages; final Tectonic build has no warnings or unresolved references. The full mathematical proof is in the manuscript; formal-verification claims refer to the accompanying checked source.
